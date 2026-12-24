@@ -54,12 +54,16 @@ async function startCamera() {
   stream?.getTracks().forEach(t => t.stop());
   try {
     stream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: facing, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false
+      video: { facingMode: facing, width: { ideal: 1920 }, height: { ideal: 1440 } }, audio: false
     });
   } catch (e) {
     say('Camera not available. Allow camera access and try again. (' + e.name + ')');
     return false;
   }
+  // Zoom out as far as this camera allows (not every phone or browser supports it).
+  const track = stream.getVideoTracks()[0];
+  const zoom = track.getCapabilities?.().zoom;
+  if (zoom) await track.applyConstraints({ advanced: [{ zoom: zoom.min }] }).catch(() => {});
   video.srcObject = stream;
   video.classList.toggle('mirror', facing === 'user');
   showLive(true);
